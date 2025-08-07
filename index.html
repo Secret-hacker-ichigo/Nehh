@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AudioExtract | Convert Videos to MP3</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6c5ce7;
+            --primary-dark: #5649c0;
+            --secondary: #00cec9;
+            --dark: #2d3436;
+            --darker: #1e272e;
+            --light: #f5f6fa;
+            --gray: #636e72;
+            --success: #00b894;
+            --error: #d63031;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--darker);
+            color: var(--light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            width: 100%;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo i {
+            color: var(--primary);
+            font-size: 2rem;
+        }
+
+        .logo h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        nav ul {
+            display: flex;
+            gap: 1.5rem;
+            list-style: none;
+        }
+
+        nav a {
+            color: var(--light);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            opacity: 0.8;
+        }
+
+        nav a:hover {
+            color: var(--primary);
+            opacity: 1;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 3rem 0;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .hero h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            color: var(--gray);
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .download-form {
+            background-color: var(--dark);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            margin-bottom: 3rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--secondary);
+        }
+
+        .input-group {
+            display: flex;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .input-group input {
+            flex: 1;
+            padding: 1rem;
+            border: none;
+            background-color: rgba(255, 255, 255, 0.05);
+            color: var(--light);
+            font-size: 1rem;
+            outline: none;
+            transition: background-color 0.3s;
+        }
+
+        .input-group input:focus {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .input-group input::placeholder {
+            color: var(--gray);
+        }
+
+        .input-group button {
+            padding: 0 1.5rem;
+            border: none;
+            background-color: var(--primary);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .input-group button:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .supported-platforms {
+            margin-bottom: 3rem;
+        }
+
+        .platforms-title {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: var(--gray);
+            font-weight: 500;
+        }
+
+        .platform-icons {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .platform-icon {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .platform-icon i {
+            font-size: 2rem;
+            color: var(--primary);
+            background-color: rgba(108, 92, 231, 0.1);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .platform-icon span {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        .result {
+            display: none;
+            background-color: var(--dark);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result.active {
+            display: block;
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .thumbnail {
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            object-fit: cover;
+            background-color: var(--darker);
+        }
+
+        .video-info h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .video-info p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .download-options {
+            margin-top: 1.5rem;
+        }
+
+        .download-option {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            transition: background-color 0.3s;
+        }
+
+        .download-option:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .option-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .option-info i {
+            color: var(--secondary);
+            font-size: 1.5rem;
+        }
+
+        .option-details h4 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .option-details p {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .download-btn {
+            padding: 0.5rem 1.25rem;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .download-btn:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s ease-in-out infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            display: none;
+            background-color: rgba(214, 48, 49, 0.2);
+            color: var(--error);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .error-message.active {
+            display: block;
+        }
+
+        footer {
+            margin-top: auto;
+            padding: 2rem 0;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            nav ul {
+                gap: 1rem;
+            }
+
+            .hero h2 {
+                font-size: 2rem;
+            }
+
+            .input-group {
+                flex-direction: column;
+            }
+
+            .input-group input {
+                width: 100%;
+            }
+
+            .input-group button {
+                padding: 1rem;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-music"></i>
+                <h1>AudioExtract</h1>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#">Home</a></li>
+                    <li><a href="#">How It Works</a></li>
+                    <li><a href="#">FAQ</a></li>
+                    <li><a href="#">Contact</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <main>
+            <section class="hero">
+                <h2>Convert Any Video to High Quality MP3</h2>
+                <p>Extract audio from YouTube, Spotify, Facebook, Instagram and more with just one click. Fast, simple and free!</p>
+            </section>
+
+            <section class="download-form">
+                <div class="error-message" id="errorMessage"></div>
+                <div class="form-group">
+                    <label for="videoUrl">Paste your video link here</label>
+                    <div class="input-group">
+                        <input type="text" id="videoUrl" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off">
+                        <button id="extractBtn"><i class="fas fa-magic"></i> Extract Audio</button>
+                    </div>
+                </div>
+            </section>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Processing your request...</p>
+            </div>
+
+            <div class="result" id="result">
+                <div class="result-header">
+                    <img src="https://via.placeholder.com/80" alt="Thumbnail" class="thumbnail" id="thumbnail">
+                    <div class="video-info">
+                        <h3 id="videoTitle">Video Title Here</h3>
+                        <p id="videoDuration">Duration: 3:45</p>
+                    </div>
+                </div>
+                <div class="download-options">
+                    <div class="download-option">
+                        <div class="option-info">
+                            <i class="fas fa-file-audio"></i>
+                            <div class="option-details">
+                                <h4>MP3 - High Quality</h4>
+                                <p>320 kbps • Best audio quality</p>
+                            </div>
+                        </div>
+                        <button class="download-btn" id="downloadMp3"><i class="fas fa-download"></i> Download</button>
+                    </div>
+                </div>
+            </div>
+
+            <section class="supported-platforms">
+                <h3 class="platforms-title">Supported Platforms</h3>
+                <div class="platform-icons">
+                    <div class="platform-icon">
+                        <i class="fab fa-youtube"></i>
+                        <span>YouTube</span>
+                    </div>
+                    <div class="platform-icon">
+                        <i class="fab fa-spotify"></i>
+                        <span>Spotify</span>
+                    </div>
+                    <div class="platform-icon">
+                        <i class="fab fa-facebook"></i>
+                        <span>Facebook</span>
+                    </div>
+                    <div class="platform-icon">
+                        <i class="fab fa-instagram"></i>
+                        <span>Instagram</span>
+                    </div>
+                    <div class="platform-icon">
+                        <i class="fab fa-soundcloud"></i>
+                        <span>SoundCloud</span>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <footer>
+        <p>&copy; 2023 AudioExtract. All rights reserved. | <a href="#">Privacy Policy</a> | <a href="#">Terms of Service</a></p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const extractBtn = document.getElementById('extractBtn');
+            const videoUrl = document.getElementById('videoUrl');
+            const loading = document.getElementById('loading');
+            const result = document.getElementById('result');
+            const errorMessage = document.getElementById('errorMessage');
+            const downloadMp3 = document.getElementById('downloadMp3');
+            const videoTitle = document.getElementById('videoTitle');
+            const videoDuration = document.getElementById('videoDuration');
+            const thumbnail = document.getElementById('thumbnail');
+
+            extractBtn.addEventListener('click', processUrl);
+            videoUrl.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') processUrl();
+            });
+
+            function processUrl() {
+                const url = videoUrl.value.trim();
+                
+                if (!url) {
+                    showError('Please enter a video URL');
+                    return;
+                }
+
+                // Simple URL validation
+                const supportedDomains = ['youtube.com', 'youtu.be', 'spotify.com', 'facebook.com', 'instagram.com', 'soundcloud.com'];
+                const isValidUrl = supportedDomains.some(domain => url.includes(domain));
+                
+                if (!isValidUrl) {
+                    showError('Please enter a valid URL from a supported platform');
+                    return;
+                }
+
+                // Show loading, hide result and error
+                loading.classList.add('active');
+                result.classList.remove('active');
+                errorMessage.classList.remove('active');
+
+                // Simulate API call with timeout
+                setTimeout(() => {
+                    loading.classList.remove('active');
+                    
+                    // For demo purposes, we'll simulate a successful response
+                    // In a real app, you would call your backend API here
+                    simulateSuccessfulResponse(url);
+                }, 2000);
+            }
+
+            function simulateSuccessfulResponse(url) {
+                // This is just for demo - in a real app you would get this data from your API
+                const domain = getDomainFromUrl(url);
+                const demoData = {
+                    title: `Demo ${domain} Video`,
+                    duration: '3:45',
+                    thumbnail: getThumbnailForDomain(domain),
+                    downloadUrl: '#'
+                };
+
+                videoTitle.textContent = demoData.title;
+                videoDuration.textContent = `Duration: ${demoData.duration}`;
+                thumbnail.src = demoData.thumbnail;
+                
+                // Set download button href (in real app this would be your API endpoint)
+                downloadMp3.onclick = function() {
+                    alert('In a real application, this would download the MP3 file. For demo purposes, we cannot actually download the audio.');
+                };
+                
+                result.classList.add('active');
+            }
+
+            function getDomainFromUrl(url) {
+                if (url.includes('youtube.com') || url.includes('youtu.be')) return 'YouTube';
+                if (url.includes('spotify.com')) return 'Spotify';
+                if (url.includes('facebook.com')) return 'Facebook';
+                if (url.includes('instagram.com')) return 'Instagram';
+                if (url.includes('soundcloud.com')) return 'SoundCloud';
+                return 'Unknown';
+            }
+
+            function getThumbnailForDomain(domain) {
+                const thumbnails = {
+                    'YouTube': 'https://i.ytimg.com/vi/dQw4w9WgXcQ/maxresdefault.jpg',
+                    'Spotify': 'https://i.scdn.co/image/ab67616d0000b273e6f407c7f3a0ec98845e4431',
+                    'Facebook': 'https://scontent.fsof3-2.fna.fbcdn.net/v/t39.30808-6/300582505_10223919644283620_5269079386980203971_n.jpg?_nc_cat=1&ccb=1-7&_nc_sid=5cd70e&_nc_ohc=abcdefghijkAX8nZt0I&_nc_ht=scontent.fsof3-2.fna&oh=00_AfD9w7a9s0QWEReZKUQvXk9FmZ8nZmJQYQ3yO3w5Q5w5Qg&oe=64D5A9A9',
+                    'Instagram': 'https://scontent.cdninstagram.com/v/t51.2885-15/350597143_123456789012345_9876543210123456789_n.jpg',
+                    'SoundCloud': 'https://i1.sndcdn.com/artworks-000123456789-abcdef-t500x500.jpg'
+                };
+                return thumbnails[domain] || 'https://via.placeholder.com/80';
+            }
+
+            function showError(message) {
+                errorMessage.textContent = message;
+                errorMessage.classList.add('active');
+                result.classList.remove('active');
+                loading.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
